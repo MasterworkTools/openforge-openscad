@@ -107,8 +107,6 @@ class OpenSCADWrapper {
     });
 
     parameters.push('--export-format=binstl');
-    parameters.push(`--enable=manifold`);
-    parameters.push(`--enable=fast-csg`);
     parameters.push(`--enable=lazy-union`);
 
     return await this.executeOpenscad(data.code, data.fileType, parameters);
@@ -139,8 +137,6 @@ class OpenSCADWrapper {
 
     const exportParams = [
       '--export-format=binstl',
-      '--enable=manifold',
-      '--enable=fast-csg',
       '--enable=lazy-union',
       '--enable=roof',
     ];
@@ -162,8 +158,6 @@ class OpenSCADWrapper {
         'svg',
         parameters.concat([
           '--export-format=svg',
-          '--enable=manifold',
-          '--enable=fast-csg',
           '--enable=lazy-union',
           '--enable=roof',
         ])
