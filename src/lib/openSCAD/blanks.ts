@@ -3,7 +3,7 @@ export const scadBlanks: string[] = '__SCAD_BLANKS'.split(',').filter(Boolean);
 
 // texture_files rows are ["Label", "stem"] and size_data rows ["Label", n, "CODE"]: map each label to its last string.
 function table(code: string, name: string): Map<string, string> {
-  const body = code.match(new RegExp(`^${name}\\s*=\\s*\\[([\\s\\S]*?)^\\]`, 'm'))?.[1] ?? '';
+  const body = code.match(new RegExp(`^${name}\\s*=\\s*\\[([\\s\\S]*?)^\\s*\\]`, 'm'))?.[1] ?? '';
   return new Map(
     [...body.matchAll(/\[\s*"([^"]*)"[^\]]*"([^"]*)"\s*\]/g)].map((m) => [m[1], m[2]])
   );
