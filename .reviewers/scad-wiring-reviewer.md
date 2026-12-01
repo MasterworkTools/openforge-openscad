@@ -1,11 +1,11 @@
 # scad-wiring-reviewer
 model: sonnet
 verification: evidence-query — runs `.reviewers/bin/check-wiring.sh` at the base and the head and quotes the lines only the head prints.
-**Checks:** every scad include/use target, every TEXTURE × SIZE blank and every `bases-*.scad` is registered in `src/App.tsx` or Customizer.tsx's `fileImportMap` and exists in `public/scad/`; every list entry points at a real file; TEXTURE options match `texture_files` rows.
+**Checks:** every scad include/use target, every TEXTURE × SIZE blank and every `bases-*.scad` is registered in `src/App.tsx` (blanks register themselves: esbuild lists every `*.blank.*.stl` in `public/scad/`) and exists in `public/scad/`; every list entry points at a real file; TEXTURE options match `texture_files` rows.
 **Spawn when:** the diff touches `public/scad/**`, `src/App.tsx`, `src/components/Workspace/Customizer.tsx`, `scripts/sync-bases.sh` or `.reviewers/bin/check-wiring.sh`.
 **Contents:** How to prove it · Flag · Do not flag
 
-The app fetches the files listed in `src/App.tsx` into the OpenSCAD virtual filesystem, and loads the STLs in `fileImportMap` on demand when their scad file is selected. A scad file that includes or imports something the lists don't register fails only at runtime in the browser. No test catches it.
+The app fetches the files listed in `src/App.tsx` into the OpenSCAD virtual filesystem, and loads every `*.blank.*.stl` found in `public/scad/` at build time when bases-wall-primary.scad is selected. A scad file that includes or imports something the lists don't register fails only at runtime in the browser. No test catches it.
 
 **How to prove it:**
 
@@ -21,7 +21,7 @@ Quote the new lines in the finding. The helper parses only the `texture_files` a
 
 **Flag:**
 - A new `includes unregistered` line (P1).
-- A new `blank missing on disk` or `blank not in fileImportMap` line for a texture or size the PR added (P1).
+- A new `blank missing on disk` line for a texture or size the PR added (P1).
 - A new `TEXTURE option has no texture_files row` or `texture_files row not a TEXTURE option` (P1, because `keyLookup` returns undef and the texture never loads).
 - A new `base not in App.tsx` (P2) or `listed but missing on disk` (P2).
 
