@@ -10,7 +10,7 @@ import FormGroup from '@mui/material/FormGroup';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { MuiChipsInput } from 'mui-chips-input';
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 
 import { Parameter } from '../../lib/openSCAD/parseParameter';
 import parseOpenScadParameters from '../../lib/openSCAD/parseParameter';
@@ -93,11 +93,14 @@ export default function Customizer({ parameters, onChange }: Props) {
     changeParameter(name, newValue);
   };
 
+  const lastSelect = useRef(0);
+
   // Load the selected file.
   const handleFileSelect = (event: SelectChangeEvent<string>) => {
     const file = files.find((f) => f.path === event.target.value);
 
     if (file) {
+      const token = ++lastSelect.current;
       (async () => {
         // Check if this file has dependencies to load first
         const fileName = file.name;
@@ -109,6 +112,8 @@ export default function Customizer({ parameters, onChange }: Props) {
         }
 
         const text = await file.text();
+        // A newer pick finished first while this one was still importing; don't overwrite it.
+        if (token !== lastSelect.current) return;
         setCode(text);
         setSelectedFile(file.path);
         // parse parameters from new file and render
