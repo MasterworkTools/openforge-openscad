@@ -207,7 +207,7 @@ export default function Customizer({ parameters, onChange }: Props) {
                           return (
                             <MenuItem key={idx} value={option.value} disabled={disabled}>
                               {option.label || option.value}
-                              {disabled && ' (no blank yet)'}
+                              {disabled && (parameter.name === 'SIZE' ? ' (not made for this texture)' : ' (not made in this size)')}
                             </MenuItem>
                           );
                         })}
