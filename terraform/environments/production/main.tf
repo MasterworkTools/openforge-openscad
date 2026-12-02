@@ -17,30 +17,18 @@ resource "aws_s3_bucket_website_configuration" "site" {
   }
 }
 
-# Public read through the website endpoint, as found. OAC and a private bucket
-# are openforge_openscad-pt0.
+# Private: only the openscad.openforge.tools distribution reads it, through OAC (pt0).
 resource "aws_s3_bucket_public_access_block" "site" {
   bucket = aws_s3_bucket.site.id
 
-  block_public_acls       = false
-  block_public_policy     = false
-  ignore_public_acls      = false
-  restrict_public_buckets = false
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
 
-data "aws_iam_policy_document" "site_public_read" {
-  statement {
-    sid       = "PublicReadGetObject"
-    actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.site.arn}/*"]
-    principals {
-      type        = "*"
-      identifiers = ["*"]
-    }
-  }
-
-  # pt0 step 1: let the openscad.openforge.tools distribution (openforge-infra-frontend) read through OAC.
-  # A literal ARN because apps never read the frontend layer's state.
+# A literal distribution ARN because apps never read the frontend layer's state.
+data "aws_iam_policy_document" "site_read" {
   statement {
     sid       = "AllowCloudFrontOAC"
     actions   = ["s3:GetObject"]
@@ -59,6 +47,6 @@ data "aws_iam_policy_document" "site_public_read" {
 
 resource "aws_s3_bucket_policy" "site" {
   bucket     = aws_s3_bucket.site.id
-  policy     = data.aws_iam_policy_document.site_public_read.json
+  policy     = data.aws_iam_policy_document.site_read.json
   depends_on = [aws_s3_bucket_public_access_block.site]
 }
