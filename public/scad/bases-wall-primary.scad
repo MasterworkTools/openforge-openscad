@@ -50,7 +50,7 @@ module textured_wall(x,square_basis,edge_width) {
         fn = str(texture_file, ".blank.", size_file, ".stl");
         // import() of a missing file only warns and renders a bare base, so stop here instead.
         assert(len([for (m = missing_blanks) if (m == fn) m]) == 0,
-               str(TEXTURE, " has no ", SIZE, " blank (", fn, "); pick another size."));
+               str(TEXTURE, " isn't made in ", SIZE, " (no ", fn, "); pick another size."));
         import(fn, convexity=5);
     }
 }
@@ -62,33 +62,38 @@ module base_wall_primary(x,square_basis) {
     tmp_edge_width = MAGNET_HOLE >= 5.55 ? MAGNET_HOLE + 1 : 6.55;
     electronics = (x <= 2) && ELECTRONICS == "true";
     edge_width = ((PRIORITY == "lock" && (x == 1)) || LOCK == "triplex" || LOCK == "openlock" && MAGNETS == "none" || LOCK == "openlock_topless" && MAGNETS == "none") || electronics ? tmp_edge_width : square_basis/2 ;
+    // Textured blanks' groove bottoms sit on the openlock chamber's back face (y=4.35), and Cut-Stone's outer face meets the dragonlock joint cuts;
+    // 1um off both keeps the mesh manifold (10um and 50um leave slivers).
+    nudge = TEXTURE == "Plain" ? 0 : 0.001;
 
     if(x == 1.5) {
         difference() {
             union() {
                 textured_wall(x,square_basis,edge_width);
-                if (MIRROR_BA == "false") {
-                    translate([-x*square_basis/2,-square_basis/4,0]) connector_positive_strip(x,  square_basis, edge_width, right=false);
+                if (TEXTURE != "Plain") {
+                    // A blank already holds this material; its noisy faces near z=0/6 meet the positives' flat ones and leave non-manifold edges.
+                } else if (MIRROR_BA == "false") {
+                    translate([-x*square_basis/2+nudge,-square_basis/4-nudge,0]) connector_positive_strip(x,  square_basis, edge_width, right=false);
                 } else {
-                    translate([x*square_basis/2,-square_basis/4,0]) mirror([1,0,0]) connector_positive_strip(x,  square_basis, edge_width, left=false);
+                    translate([x*square_basis/2+nudge,-square_basis/4-nudge,0]) mirror([1,0,0]) connector_positive_strip(x,  square_basis, edge_width, left=false);
                 }
             }
             if (MIRROR_BA == "false") {
-                translate([-x*square_basis/2,-square_basis/4,0]) connector_negative_strip(x, square_basis, edge_width, right=false);
+                translate([-x*square_basis/2+nudge,-square_basis/4-nudge,0]) connector_negative_strip(x, square_basis, edge_width, right=false);
             } else {
-                translate([x*square_basis/2,-square_basis/4,0]) mirror([1,0,0]) connector_negative_strip(x, square_basis, edge_width, right=false);
+                translate([x*square_basis/2+nudge,-square_basis/4-nudge,0]) mirror([1,0,0]) connector_negative_strip(x, square_basis, edge_width, right=false);
             }
             if (LOCK == "none") { //covers the weird edge case of BA magnetic
-                translate([x*square_basis/2,-square_basis/4,0]) mirror([1,0,0]) connector_negative_strip(x, square_basis, edge_width, right=false);
+                translate([x*square_basis/2+nudge,-square_basis/4-nudge,0]) mirror([1,0,0]) connector_negative_strip(x, square_basis, edge_width, right=false);
             }
         }
     } else {
         difference() {
             union() {
                 textured_wall(x,square_basis,edge_width);
-                translate([-x*square_basis/2,-square_basis/4,0]) connector_positive_strip(x, square_basis, edge_width);
+                if (TEXTURE == "Plain") translate([-x*square_basis/2+nudge,-square_basis/4-nudge,0]) connector_positive_strip(x, square_basis, edge_width);
             }
-            translate([-x*square_basis/2,-square_basis/4,0]) connector_negative_strip(x, square_basis, edge_width);
+            translate([-x*square_basis/2+nudge,-square_basis/4-nudge,0]) connector_negative_strip(x, square_basis, edge_width);
         }
     }
 }
@@ -118,7 +123,7 @@ texture_files = [
 ];
 texture_file = texture_files[keyLookup(texture_files, [TEXTURE])][1];
 
-// Texture/size combos the dropdowns offer but no *.blank.*.stl exists for (tests/run.py checks this list).
+// Texture/size combos the dropdowns offer that aren't made, so no *.blank.*.stl exists (tests/run.py checks this list).
 missing_blanks = [
     "facade.ground_level.blank.Q.stl",
     "facade.ground_level.door.blank.IA.stl",
