@@ -2,7 +2,7 @@
 model: sonnet
 verification: mixed — lint is an evidence-query (eslint on the changed files at base and head, new errors quoted); hook, state and race findings are judgement unless shown by a test.
 **Checks:** new eslint errors, hook dependency mistakes and stale closures, effects that loop or double-fire, async state set after a newer selection or unmount, new `any` or `@ts-ignore`.
-**Spawn when:** the diff touches `src/**/*.ts` or `src/**/*.tsx` outside `src/worker/**`, `src/lib/openSCAD/**` and `src/lib/executeWorkerJob.ts` (the parser and worker reviewers own those), or `.eslintrc*`/`tsconfig.json`. Skip when the only change is entries in a data list (App.tsx's file list, Customizer.tsx's `fileImportMap`); `scad-wiring-reviewer` owns those.
+**Spawn when:** the diff touches `src/**/*.ts` or `src/**/*.tsx` outside `src/worker/**`, `src/lib/openSCAD/**` and `src/lib/executeWorkerJob.ts` (the parser and worker reviewers own those), or `.eslintrc*`/`tsconfig.json`. Skip when the only change is entries in a data list (App.tsx's file list); `scad-wiring-reviewer` owns those.
 **Contents:** How to prove lint · Flag · Do not flag
 
 **How to prove lint:**

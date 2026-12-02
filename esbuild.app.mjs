@@ -1,4 +1,5 @@
 /* eslint-env node */
+import { readdirSync } from 'fs';
 import { copy } from 'esbuild-plugin-copy';
 import { replace } from 'esbuild-plugin-replace';
 
@@ -44,6 +45,11 @@ export default (opt_options) => {
       }),
       replace({
         __CORSPROXY: corsProxy,
+        // shortcut: read once per build, so `npm run dev` needs a restart to see a new blank.
+        __SCAD_BLANKS: readdirSync('public/scad')
+          .filter((f) => /\.blank\.[A-Z]+\.stl$/.test(f))
+          .sort()
+          .join(','),
         __TRACKER_SNIPPET: process.env.TRACKER_SNIPPET || '',
         __GITHUB_ISSUE_URL: process.env.GH_ISSUE_URL || '',
         __GITHUB_REPO_URL: process.env.GH_REPO_URL || '',

@@ -11,9 +11,8 @@ show() { git show "$REF:$1"; }
 lines() { grep "$@" || true; }
 files=$(git ls-tree --name-only "$REF" "$SCAD/" | xargs -r -n1 basename)
 app=$(show src/App.tsx | lines -oE "/scad/[^'\"]*" | sed 's|/scad/||')
-stls=$(show src/components/Workspace/Customizer.tsx | lines -oE "url: *['\"]/scad/[^'\"]*" | sed -E "s|url: *['\"]/scad/||")
 
-for f in $app $stls; do
+for f in $app; do
   grep -qxF "$f" <<<"$files" || echo "listed but missing on disk: $f"
 done
 
@@ -46,6 +45,5 @@ for t in $textures; do
   for s in $sizes; do
     b="$t.blank.$s.stl"
     grep -qxF "$b" <<<"$files" || echo "blank missing on disk: $b"
-    grep -qxF "$b" <<<"$stls" || echo "blank not in fileImportMap: $b"
   done
 done

@@ -14,6 +14,7 @@ import React, { useMemo } from 'react';
 
 import { Parameter } from '../../lib/openSCAD/parseParameter';
 import parseOpenScadParameters from '../../lib/openSCAD/parseParameter';
+import { blankChecker, scadBlanks } from '../../lib/openSCAD/blanks';
 import { useWorkspaceProvider } from '../providers/WorkspaceProvider';
 import { useFileSystemProvider } from '../providers/FileSystemProvider';
 import FileSelector from './FileSystem/FileSelector';
@@ -29,55 +30,7 @@ type Props = {
 
 // File import mapping - maps filenames to their required STL dependencies
 const fileImportMap = {
-  'bases-wall-primary.scad': [
-    {name: 'stl: base: dungeon-stone A', url: '/scad/dungeon_stone.blank.A.stl'},
-    {name: 'stl: base: dungeon-stone BA', url: '/scad/dungeon_stone.blank.BA.stl'},
-    {name: 'stl: base: dungeon-stone D', url: '/scad/dungeon_stone.blank.D.stl'},
-    {name: 'stl: base: dungeon-stone IA', url: '/scad/dungeon_stone.blank.IA.stl'},
-    {name: 'stl: base: dungeon-stone Q', url: '/scad/dungeon_stone.blank.Q.stl'},
-    {name: 'stl: base: cut-stone A', url: '/scad/cut-stone.blank.A.stl'},
-    {name: 'stl: base: cut-stone BA', url: '/scad/cut-stone.blank.BA.stl'},
-    {name: 'stl: base: cut-stone D', url: '/scad/cut-stone.blank.D.stl'},
-    {name: 'stl: base: cut-stone IA', url: '/scad/cut-stone.blank.IA.stl'},
-    {name: 'stl: base: cut-stone Q', url: '/scad/cut-stone.blank.Q.stl'},
-    {name: 'stl: base: facade ground-level A', url: '/scad/facade.ground_level.blank.A.stl'},
-    {name: 'stl: base: facade ground-level BA', url: '/scad/facade.ground_level.blank.BA.stl'},
-    {name: 'stl: base: facade ground-level D', url: '/scad/facade.ground_level.blank.D.stl'},
-    {name: 'stl: base: facade ground-level IA', url: '/scad/facade.ground_level.blank.IA.stl'},
-    {name: 'stl: base: facade ground-level door A', url: '/scad/facade.ground_level.door.blank.A.stl'},
-    {name: 'stl: base: facade ground-level door BA', url: '/scad/facade.ground_level.door.blank.BA.stl'},
-    {name: 'stl: base: facade upper-level A', url: '/scad/facade.upper_level.blank.A.stl'},
-    {name: 'stl: base: facade upper-level BA', url: '/scad/facade.upper_level.blank.BA.stl'},
-    {name: 'stl: base: facade upper-level D', url: '/scad/facade.upper_level.blank.D.stl'},
-    {name: 'stl: base: facade upper-level IA', url: '/scad/facade.upper_level.blank.IA.stl'},
-    {name: 'stl: base: facade upper-level chimney A', url: '/scad/facade.upper_level.chimney.blank.A.stl'},
-    {name: 'stl: base: facade upper-level chimney D', url: '/scad/facade.upper_level.chimney.blank.D.stl'},
-    {name: 'stl: base: necromancer A', url: '/scad/necromancer.blank.A.stl'},
-    {name: 'stl: base: necromancer BA', url: '/scad/necromancer.blank.BA.stl'},
-    {name: 'stl: base: necromancer D', url: '/scad/necromancer.blank.D.stl'},
-    {name: 'stl: base: necromancer IA', url: '/scad/necromancer.blank.IA.stl'},
-    {name: 'stl: base: necromancer Q', url: '/scad/necromancer.blank.Q.stl'},
-    {name: 'stl: base: rough-stone A', url: '/scad/rough_stone.blank.A.stl'},
-    {name: 'stl: base: rough-stone BA', url: '/scad/rough_stone.blank.BA.stl'},
-    {name: 'stl: base: rough-stone IA', url: '/scad/rough_stone.blank.IA.stl'},
-    {name: 'stl: base: rough-stone D', url: '/scad/rough_stone.blank.D.stl'},
-    {name: 'stl: base: rough-stone Q', url: '/scad/rough_stone.blank.Q.stl'},
-    {name: 'stl: base: towne A', url: '/scad/towne.blank.A.stl'},
-    {name: 'stl: base: towne BA', url: '/scad/towne.blank.BA.stl'},
-    {name: 'stl: base: towne D', url: '/scad/towne.blank.D.stl'},
-    {name: 'stl: base: towne IA', url: '/scad/towne.blank.IA.stl'},
-    {name: 'stl: base: towne Q', url: '/scad/towne.blank.Q.stl'},
-    {name: 'stl: base: aztlan A', url: '/scad/aztlan.blank.A.stl'},
-    {name: 'stl: base: aztlan BA', url: '/scad/aztlan.blank.BA.stl'},
-    {name: 'stl: base: aztlan D', url: '/scad/aztlan.blank.D.stl'},
-    {name: 'stl: base: aztlan IA', url: '/scad/aztlan.blank.IA.stl'},
-    {name: 'stl: base: aztlan Q', url: '/scad/aztlan.blank.Q.stl'},
-    {name: 'stl: base: nova-trail A', url: '/scad/nova_trail.blank.A.stl'},
-    {name: 'stl: base: nova-trail BA', url: '/scad/nova_trail.blank.BA.stl'},
-    {name: 'stl: base: nova-trail D', url: '/scad/nova_trail.blank.D.stl'},
-    {name: 'stl: base: nova-trail IA', url: '/scad/nova_trail.blank.IA.stl'},
-    {name: 'stl: base: nova-trail Q', url: '/scad/nova_trail.blank.Q.stl'},
-  ]
+  'bases-wall-primary.scad': scadBlanks.map((f) => ({ name: `stl: base: ${f}`, url: `/scad/${f}` })),
 };
 
 const validateNumber = (value) => {
@@ -98,7 +51,7 @@ const validateBoolean = (value) => {
 };
 
 export default function Customizer({ parameters, onChange }: Props) {
-  const { setCode, selectedFile, setSelectedFile } = useWorkspaceProvider();
+  const { code, setCode, selectedFile, setSelectedFile } = useWorkspaceProvider();
   const { files } = useFileSystemProvider();
   const { preview } = useOpenSCADProvider();
   const { importFiles, isLoading: isImporting, currentFile } = useDynamicImports();
@@ -165,6 +118,13 @@ export default function Customizer({ parameters, onChange }: Props) {
     }
   };
   
+  const hasBlank = useMemo(() => blankChecker(code, scadBlanks), [code]);
+  const valueOf = (name: string) => parameters.find((p) => p.name === name)?.value as string;
+  const noBlank = (name: string, value) =>
+    !!hasBlank &&
+    ((name === 'TEXTURE' && !hasBlank(value, valueOf('SIZE'))) ||
+      (name === 'SIZE' && !hasBlank(valueOf('TEXTURE'), value)));
+
   // Group parameters
   const groups = useMemo(
     () =>
@@ -242,11 +202,15 @@ export default function Customizer({ parameters, onChange }: Props) {
                         value={parameter.value}
                         sx={{ mt: 2, p: 1 }}
                       >
-                        {parameter.options.map((option, idx) => (
-                          <MenuItem key={idx} value={option.value}>
-                            {option.label || option.value}
-                          </MenuItem>
-                        ))}
+                        {parameter.options.map((option, idx) => {
+                          const disabled = noBlank(parameter.name, option.value);
+                          return (
+                            <MenuItem key={idx} value={option.value} disabled={disabled}>
+                              {option.label || option.value}
+                              {disabled && (parameter.name === 'SIZE' ? ' (not made for this texture)' : ' (not made in this size)')}
+                            </MenuItem>
+                          );
+                        })}
                       </TextField>
                     );
                   }
