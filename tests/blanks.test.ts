@@ -33,7 +33,7 @@ test('labels the tables do not know stay enabled', () => {
 });
 
 test('indented table closers parse; one table alone is not checked', () => {
-  const t = 'texture_files = [\n  ["Stone", "stone"],\n  ];\n';
+  const t = 'texture_files = [\n  ["Brick",\n   "brick"\n  ],\n  ["Stone", "stone"],\n  ];\n';
   const s = 'size_data = [\n  ["2x (A)", 2, "A"],\n  ["4x (Q)", 4, "Q"]\n  ];\n';
   expect(blankChecker(t + s, ['stone.blank.A.stl'])!('Stone', '4x (Q)')).toBe(false);
   expect(blankChecker(t, ['stone.blank.A.stl'])).toBeNull();
